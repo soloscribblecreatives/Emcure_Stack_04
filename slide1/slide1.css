@@ -1,233 +1,102 @@
-*{
-	margin: 0px;
-	padding: 0px;
+@import url('../slide1/assets/fonts.css');
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+#beatsHost {
+  margin: 0; background: #071e20; color: #173c39;
+  font: 16px/1.45 'Open Sans', Arial, Helvetica, sans-serif;
+}
+.board {
+  width: 100%; max-width: 1080px; margin: auto; min-height: 810px;
+  background: #eff4ed; padding: 0 42px;
+}
+h1, h2, h3, strong, button { font-family: 'Open Sans', Arial, sans-serif; }
+.mast { height: 84px; display: flex; align-items: center; border-bottom: 1px solid #bfd0c4; gap: 12px; }
+.mast strong { font-size: 24px; letter-spacing: -1px; }
+.mast-end, .label, footer, .monitor-label {
+  font: bold 11px/1.5 'Courier New', 'Open Sans', monospace; letter-spacing: 1.5px;
+}
+.mast-end { margin-left: auto; text-align: right; }
+.logo { background: #17483f; color: #c6ef9c; border-radius: 11px; font-size: 28px; line-height: 42px; width: 42px; text-align: center; }
+button { cursor: pointer; font-size: 16px; border-radius: 10px; padding: 14px 20px; }
+button:focus-visible, input:focus-visible { outline: 3px solid #48899c; outline-offset: 2px; }
+.primary { background: #17483f; color: white; border: 0; font-weight: bold; }
+.primary:hover { background: #245e50; }
+.primary span { float: right; }
+button:disabled { opacity: .65; }
+.label { color: #396c54; margin: 0 0 12px; }
+.accent { font-style: italic; font-weight: normal; font-family: 'Beat Serif', Georgia, 'Open Sans', Arial, serif; }
+.red { color: #f55757; }
+.pink { color: #ef80bb; }
+.gold { color: #ffc049; }
+footer { display: flex; justify-content: space-between; gap: 10px; align-items: center; color: #506e61; padding: 18px 0; border-top: 1px solid #bfd0c4; font-size: 10px; }
+@media(max-width:600px) {
+  .board { padding: 0 18px; min-height: 100vh; }
+  .mast { height: 66px; }
+  .mast-end { font-size: 9px; max-width: 130px; }
 }
 
-[class^="s"] img {
-	width: 100%;
+/* Registration */
+#beatsHost { min-height: 100vh; }
+.layout { display: flex; gap: 32px; padding: 32px 0; }
+.brief, .entry { border-radius: 20px; }
+.brief {
+  flex: 1.05; min-width: 0; padding: 38px 30px; color: #f4f8eb;
+  background: radial-gradient(ellipse at 100% 0%,#306252,transparent 65%),#103c37;
+  overflow: hidden;
 }
-
-[class^="s"] video {
-	width: 100%;
+.brief .label { color: #c7efa3; }
+.label i { display: inline-block; width: 7px; height: 7px; background: #bcf494; border-radius: 50%; }
+h1 { margin: 30px 0 16px; font-size: clamp(45px,5.9vw,68px); line-height: 1.03; letter-spacing: -3px; }
+h1 .accent { color: #c9eda6; }
+.intro { max-width: 350px; font-size: 18px; line-height: 1.55; color: #d9e6db; }
+.monitor {
+  height: 145px; margin: 32px -30px 30px; position: relative; overflow: hidden;
+  background-color: #113631; background-image: linear-gradient(#25483e 1px,transparent 1px),linear-gradient(90deg,#25483e 1px,transparent 1px); background-size: 18px 18px;
 }
+.monitor-label { display: flex; justify-content: space-between; padding: 10px 18px; color: #a7c1af; font-size: 9px; }
+.wave { height: 100px; background: url('../slide1/assets/ecg.svg') repeat-x left center; background-size: 200px 100px; animation: trace 3s linear infinite; }
+@keyframes trace { to { background-position: 200px center; } }
+.key-title { font-size: 18px; margin: 0 0 15px; }
+.legend { display: flex; gap: 8px; }
+.legend span { flex: 1; border-left: 1px solid #558073; padding-left: 10px; font-size: 13px; }
+.legend b { font: 21px 'Open Sans', Arial; vertical-align: middle; }
+.legend strong { display: block; font-size: 22px; }
+.entry { flex: 1; min-width: 0; background: #fffef8; border: 1px solid #d4dfd4; padding: 28px; }
+.entry h2 { font-size: 32px; margin: 0; letter-spacing: -1.3px; }
+.sub { margin: 4px 0 16px; color: #587065; }
+label { display: block; font-weight: bold; font-size: 14px; margin: 12px 0 4px; }
+input { width: 100%; border: 1px solid #bccdc1; border-radius: 7px; background: #fff; padding: 11px 13px; font: 16px 'Open Sans', Arial; color: #193d33; }
+form .primary { width: 100%; text-align: left; margin-top: 14px; }
+#entryError { margin: 5px 0; color: #a02e30; font-size: 13px; }
 
-[class^="hit"] img {
-	width: 100%;
+@media(max-width:740px) {
+  .layout { display: block; padding: 18px 0; }
+  .brief, .entry { padding: 22px; }
+  .entry { margin-top: 16px; }
+  h1 { margin: 12px 0; }
+  .monitor { height: 90px; margin: 15px -22px; }
+  .wave { height: 70px; }
 }
-
-.s1, .s1 img {
-	position: absolute;
-	left: 0px;
-	top: 0px;
-	width: 1180px;
-	height: 775px;
-	z-index: 1;
+@media(prefers-reduced-motion:reduce) { .wave { animation: none; } }
+@media(min-width:741px) {
+  .layout { padding: 21px 0; }
+  .entry { padding-top: 22px; padding-bottom: 22px; }
+  label { margin-top: 10px; }
 }
-
-.s2 {
-	position: absolute;
-  left: 203px;
-  top: 61px;
-  width: 774px;
-  height: 119px;
-	z-index: 2;
+/* Draw the legend hearts in CSS so emoji fonts cannot override their colours. */
+.legend .heart {
+  display: inline-block; position: relative; width: 11px; height: 11px;
+  margin: 0 7px 2px 3px; background: currentColor; transform: rotate(-45deg);
 }
+.heart::before, .heart::after { content: ''; position: absolute; width: 11px; height: 11px; border-radius: 50%; background: currentColor; }
+.heart::before { top: -5.5px; left: 0; }
+.heart::after { left: 5.5px; top: 0; }
+/* Navy and oxblood accents on the original green interface. */
+.mast-end { color: #213b56; }
+.entry .label { color: #773437; }
+.entry h2 { color: #1f3952; }
+.monitor { border-top: 2px solid #233d50; }
 
-.fadeOut {
-	animation: fadeOutUp 0.5s;
-	animation-delay: 0s;
-	animation-fill-mode: both;
-}
 
-.s3 {
-	position: absolute;
-  left: 443px;
-  top: 232px;
-  width: 293px;
-  height: 292px;
-	z-index: 20;
-}
-
-.rotate {
-	animation: rotateInLoop 25s infinite linear;
-	animation-delay: 0s;
-	animation-fill-mode: both;
-}
-
-@keyframes rotateInLoop {
-	0%  {
-		-webkit-transform: rotate(0deg);
-	}
-	100%	{
-		-webkit-transform: rotate(359deg);
-	}
-}
-
-.zoomOut {
-	animation: zoomOut 0.5s;
-	animation-delay: 0s;
-	animation-fill-mode: both;
-}
-
-.tapOn {
-  position: absolute;
-  left: 390px;
-  top: 197px;
-  width: 399px;
-  height: 399px;
-  z-index: 50;
-}
-
-.s4 {
-  position: absolute;
-  left: 0px;
-  top: 0px;
-  width: 1180px;
-  height: 775px;
-  animation: fadeIn 1s;
-  animation-delay: 0.2s;
-  animation-fill-mode: both;
-  display: none;
-  z-index: 15;
-}
-
-.s5 {
-  position: absolute;
-  left: 610px;
-  top: 115px;
-  width: 478px;
-  height: 97px;
-  animation: fadeInUp 0.5s;
-  animation-delay: 0.5s;
-  animation-fill-mode: both;
-  display: none;
-  z-index: 20;
-}
-
-.s6 {
-  position: absolute;
-  left: 618px;
-  top: 289px;
-  width: 472px;
-  height: 373px;
-  animation: zoomIn 0.5s;
-  animation-delay: 1s;
-  animation-fill-mode: both;
-  display: none;
-  z-index: 20;
-}
-
-.s7 {
-  position: absolute;
-  left: 724px;
-  top: 388px;
-  width: 260px;
-  height: 181px;
-  animation: zoomIn 0.5s;
-  animation-delay: 1.5s;
-  animation-fill-mode: both;
-  display: none;
-  z-index: 25;
-}
-
-.s8 {
-  position: absolute;
-  left: 618px;
-  top: 289px;
-  width: 472px;
-  height: 373px;
-  animation: flashOff 1s infinite;
-  animation-delay: 2s;
-  animation-fill-mode: both;
-  display: none;
-  z-index: 25;
-}
-
-@keyframes flashOff {
-  0%,  100% {
-    opacity: 0;
-  }
-
-  25%, 50%, 75% {
-    opacity: 1;
-  }
-}
-
-.hit_1, .hit_2, .hit_3, .hit_4, .hit_5, .hit_6, .hit_7  {
-  position: absolute;
-  width: 1180px;
-  height: 775px;
-  display: none;
-  z-index: 15;
-}
-
-.hit_pop1 {
-	position: absolute;
-  left: 1070px;
-  top: 661px;
-  width: 110px;
-  height: 114px;
-	z-index: 10;
-}
-
-.hit_pop2 {
-	position: absolute;
-  left: 931px;
-  top: 661px;
-  width: 139px;
-  height: 114px;
-	z-index: 10;
-}
-
-.hit_pop3 {
-	position: absolute;
-  left: 239px;
-  top: 532px;
-  width: 701px;
-  height: 153px;
-	z-index: 10;
-}
-
-.hit_pop4 {
-	position: absolute;
-  left: 513px;
-  top: 503px;
-  width: 140px;
-  height: 186px;
-	z-index: 10;
-}
-
-.hit_pop5 {
-	position: absolute;
-  left: 659px;
-  top: 435px;
-  width: 140px;
-  height: 186px;
-	z-index: 10;
-}
-
-.hit_pop6 {
-	position: absolute;
-  left: 805px;
-  top: 586px;
-  width: 140px;
-  height: 105px;
-	z-index: 10;
-}
-
-.hit_pop7 {
-	position: absolute;
-  left: 805px;
-  top: 479px;
-  width: 140px;
-  height: 105px;
-	z-index: 10;
-}
-
-.hit_close1 {
-	position: absolute;
-	width: 1180px;
-	height: 775px;
-	display: none;
-	z-index: 20;
-}
+#beatsHost p { font-family: inherit; }

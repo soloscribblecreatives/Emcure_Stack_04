@@ -1,0 +1,210 @@
+* {
+  margin: 0px;
+  padding: 0px;
+}
+
+[class^="s"] img {
+  width: 100%;
+}
+
+[class^="hit"] img {
+  width: 100%;
+}
+
+.s1,
+.s1 img {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  width: 1080px;
+  height: 810px;
+  z-index: 1;
+}
+
+.p1 {
+  position: absolute;
+  left: 71px;
+  top: 379px;
+  width: 14px;
+  height: 14px;
+  animation: flashLongOn 1s infinite;
+  animation-delay: 0s;
+  animation-fill-mode: both;
+  display: none;
+  z-index: 5;
+}
+
+.p2 {
+  position: absolute;
+  left: 71px;
+  top: 465px;
+  width: 14px;
+  height: 14px;
+  animation: flashLongOn 1s infinite;
+  animation-delay: 0s;
+  animation-fill-mode: both;
+  display: none;
+  z-index: 5;
+}
+
+.p3 {
+  position: absolute;
+  left: 71px;
+  top: 551px;
+  width: 14px;
+  height: 14px;
+  animation: flashLongOn 1s infinite;
+  animation-delay: 0s;
+  animation-fill-mode: both;
+  display: none;
+  z-index: 5;
+}
+
+.p4 {
+  position: absolute;
+  left: 71px;
+  top: 637px;
+  width: 14px;
+  height: 14px;
+  animation: flashLongOn 1s infinite;
+  animation-delay: 0s;
+  animation-fill-mode: both;
+  display: none;
+  z-index: 5;
+}
+
+.p5 {
+  position: absolute;
+  left: 578px;
+  top: 379px;
+  width: 14px;
+  height: 14px;
+  animation: flashLongOn 1s infinite;
+  animation-delay: 0s;
+  animation-fill-mode: both;
+  display: none;
+  z-index: 5;
+}
+
+.p6 {
+  position: absolute;
+  left: 578px;
+  top: 465px;
+  width: 14px;
+  height: 14px;
+  animation: flashLongOn 1s infinite;
+  animation-delay: 0s;
+  animation-fill-mode: both;
+  display: none;
+  z-index: 5;
+}
+
+.p7 {
+  position: absolute;
+  left: 578px;
+  top: 551px;
+  width: 14px;
+  height: 14px;
+  animation: flashLongOn 1s infinite;
+  animation-delay: 0s;
+  animation-fill-mode: both;
+  display: none;
+  z-index: 5;
+}
+
+.p8 {
+  position: absolute;
+  left: 578px;
+  top: 637px;
+  width: 14px;
+  height: 14px;
+  animation: flashLongOn 1s infinite;
+  animation-delay: 0s;
+  animation-fill-mode: both;
+  display: none;
+  z-index: 5;
+}
+
+#radio01 {
+    position: absolute;
+  left: 41px;
+  top: 346px;
+  width: 488px;
+  height: 77px;
+	z-index: 999;
+}
+
+#radio02 {
+    position: absolute;
+  left: 41px;
+  top: 433px;
+  width: 488px;
+  height: 77px;
+	z-index: 999;
+}
+
+#radio03 {
+    position: absolute;
+  left: 41px;
+  top: 520px;
+  width: 488px;
+  height: 77px;
+	z-index: 999;
+}
+
+#radio04 {
+    position: absolute;
+  left: 41px;
+  top: 608px;
+  width: 488px;
+  height: 77px;
+	z-index: 999;
+}
+
+#radio05 {
+    position: absolute;
+  left: 548px;
+  top: 346px;
+  width: 488px;
+  height: 77px;
+	z-index: 999;
+}
+
+#radio06 {
+    position: absolute;
+  left: 548px;
+  top: 433px;
+  width: 488px;
+  height: 77px;
+	z-index: 999;
+}
+
+#radio07 {
+    position: absolute;
+  left: 548px;
+  top: 520px;
+  width: 488px;
+  height: 77px;
+	z-index: 999;
+}
+
+#radio08 {
+    position: absolute;
+  left: 548px;
+  top: 608px;
+  width: 488px;
+  height: 77px;
+	z-index: 999;
+}
+
+
+/* ---------------- Custom keyframes ---------------- */
+@keyframes flashOff {
+  0%,  100% {
+    opacity: 0;
+  }
+
+  15%, 50%, 85% {
+    opacity: 1;
+  }
+}
