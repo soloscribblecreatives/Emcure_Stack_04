@@ -19,7 +19,7 @@ h1, h2, h3, strong, button { font-family: 'Open Sans', Arial, sans-serif; }
 .mast-end { margin-left: auto; text-align: right; }
 .logo { background: #17483f; color: #c6ef9c; border-radius: 11px; font-size: 28px; line-height: 42px; width: 42px; text-align: center; }
 button { cursor: pointer; font-size: 16px; border-radius: 10px; padding: 14px 20px; }
-button:focus-visible, input:focus-visible { outline: 3px solid #48899c; outline-offset: 2px; }
+button:focus-visible, input:focus-visible, #entryForm select:focus-visible { outline: 3px solid #48899c; outline-offset: 2px; }
 .primary { background: #17483f; color: white; border: 0; font-weight: bold; }
 .primary:hover { background: #245e50; }
 .primary span { float: right; }
@@ -66,7 +66,7 @@ h1 .accent { color: #c9eda6; }
 .entry h2 { font-size: 32px; margin: 0; letter-spacing: -1.3px; }
 .sub { margin: 4px 0 16px; color: #587065; }
 label { display: block; font-weight: bold; font-size: 14px; margin: 12px 0 4px; }
-input { width: 100%; border: 1px solid #bccdc1; border-radius: 7px; background: #fff; padding: 11px 13px; font: 16px 'Open Sans', Arial; color: #193d33; }
+input, #entryForm select { width: 100%; border: 1px solid #bccdc1; border-radius: 7px; background: #fff; padding: 11px 13px; font: 16px 'Open Sans', Arial; color: #193d33; }
 form .primary { width: 100%; text-align: left; margin-top: 14px; }
 #entryError { margin: 5px 0; color: #a02e30; font-size: 13px; }
 

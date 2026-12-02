@@ -39,6 +39,7 @@ var HealthBeatsSession = {
       durationSeconds: BeatSettings.roundSeconds, status: 'started' };
     // LOCAL REGISTRATION CAPTURE + OPTIONAL DATABASE HOOK
     BeatStorage.store('registration', this.round);
+    BeatAudio.unlock();
     this.music.currentTime = 0;
     var playing = this.music.play();
     if (playing && playing.catch) { playing.catch(function () {}); }
@@ -54,6 +55,7 @@ var HealthBeatsSession = {
 };
 
 function mountHealthBeatsRegistration() {
+  BeatAudio.prepare();
   if (HealthBeatsSession.music) {
     HealthBeatsSession.music.pause();
     if (HealthBeatsSession.music.parentNode) {
@@ -62,7 +64,7 @@ function mountHealthBeatsRegistration() {
     HealthBeatsSession.music = null;
   }
   var form = document.getElementById('entryForm');
-  var inputs = form.querySelectorAll('input');
+  var inputs = form.querySelectorAll('input, select');
   var player;
   document.getElementById('duration').textContent = BeatSettings.roundSeconds;
   ['red', 'pink', 'gold'].forEach(function (type) {
@@ -84,11 +86,7 @@ function mountHealthBeatsRegistration() {
     }
     if (!value) {
       message = 'Please complete this field.';
-    } else if (field.id === 'employeeCode') {
-      if (!/^[a-z0-9][a-z0-9_-]{0,31}$/i.test(value)) {
-        message = 'Use letters or numbers, with optional hyphens or underscores.';
-      }
-    } else if (field.id === 'doctorName' || field.id === 'employeeName') {
+    } else if (field.id === 'doctorName') {
       if (!letters.test(value) || !name.test(value)) {
         message = 'Enter a name using letters, spaces, periods, hyphens or apostrophes.';
       }

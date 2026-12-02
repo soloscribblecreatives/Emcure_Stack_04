@@ -1,3 +1,1 @@
-“Electronic Music Loop” by Rami99, CC0, downloaded from https://opengameart.org/content/electronic-music-loop and converted to a quieter MP3. Original file: https://opengameart.org/sites/default/files/game_2.ogg
-
-Open Sans, Liberation Serif Italic and jQuery 3.6.1 are bundled with their accompanying notices.
+Health Beats audio: original ECG monitor loop, arcade boost, popup blips, answer cues and final warning pulse. All seven WAV files are bundled in slide2/audio/.

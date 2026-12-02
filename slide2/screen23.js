@@ -12,6 +12,95 @@ var BeatSettings = {
   gold: { points: 50, color: '#ffc44c', speedMin: 330, speedMax: 405 }
 };
 
+// The media elements are also the fallback for local-file WebViews that restrict XHR.
+// Where available, decoded buffers mix effects independently over the ECG track.
+var BeatAudio = (function () {
+  var names = ['open', 'close', 'success', 'fail', 'boost', 'warning', 'counter', 'gold-pop'];
+  var clips = {}, context, gain, muted = false;
+  function prepare() {
+    if (clips.open) { return; }
+    var AudioEngine = window.AudioContext || window.webkitAudioContext;
+    try {
+      if (AudioEngine) {
+        context = new AudioEngine();
+        gain = context.createGain();
+        gain.connect(context.destination);
+      }
+    } catch (error) { context = null; }
+    names.forEach(function (name) {
+      var url = 'slide2/audio/' + name + '.wav';
+      var media = new Audio(url);
+      media.preload = 'auto';
+      var clip = clips[name] = { media: media, serial: 0 };
+      if (!context) { return; }
+      try {
+        var request = new XMLHttpRequest();
+        request.open('GET', url, true);
+        request.responseType = 'arraybuffer';
+        request.onload = function () {
+          if (request.response && (request.status === 0 || request.status === 200)) {
+            context.decodeAudioData(request.response, function (buffer) {
+              clip.buffer = buffer;
+            }, function () {});
+          }
+        };
+        request.send();
+      } catch (error) { /* The media element can still read the packaged file. */ }
+    });
+  }
+  function unlock() {
+    // Called directly by Start / Play again, while the browser has user activation.
+    if (context && context.state !== 'running') {
+      var resumed = context.resume();
+      if (resumed && resumed.catch) { resumed.catch(function () {}); }
+    }
+    names.forEach(function (name) {
+      var clip = clips[name];
+      if (clip.buffer && context.state === 'running') { return; }
+      var token = ++clip.serial;
+      clip.media.muted = true;
+      var promise = clip.media.play();
+      function reset() {
+        if (token !== clip.serial) { return; }
+        clip.media.pause(); clip.media.currentTime = 0; clip.media.muted = muted;
+      }
+      if (promise && promise.then) { promise.then(reset, reset); }
+      else { reset(); }
+    });
+  }
+  function stop(name) {
+    var clip = clips[name];
+    clip.serial++;
+    if (clip.source) {
+      clip.source.onended = null;
+      try { clip.source.stop(); } catch (error) {}
+      clip.source.disconnect(); clip.source = null;
+    }
+    clip.media.pause();
+  }
+  function play(name, loop) {
+    var clip = clips[name];
+    stop(name);
+    if (clip.buffer && context.state === 'running') {
+      var source = context.createBufferSource();
+      source.buffer = clip.buffer; source.loop = !!loop; source.connect(gain);
+      clip.source = source;
+      source.onended = function () { source.disconnect(); if (clip.source === source) { clip.source = null; } };
+      source.start(); return;
+    }
+    clip.media.currentTime = 0; clip.media.loop = !!loop; clip.media.muted = muted;
+    var started = clip.media.play();
+    if (started && started.catch) { started.catch(function () {}); }
+  }
+  function mute(value) {
+    muted = value;
+    if (gain) { gain.gain.value = muted ? 0 : 1; }
+    names.forEach(function (name) { clips[name].media.muted = muted; });
+  }
+  return { prepare: prepare, unlock: unlock, play: play, stop: stop, mute: mute,
+    stopAll: function () { names.forEach(stop); } };
+}());
+
 // Canvas artwork only. The logical coordinate system always stays 1080 × 810.
 function createBeatDrawing() {
   var ctx = document.getElementById('arena').getContext('2d');
@@ -88,8 +177,10 @@ function createBeatDrawing() {
     }
     ctx.restore();
   }
-  function bucket(x) {
+  function bucket(x, boosted) {
     ctx.save(); ctx.translate(x, rim);
+    ctx.save(); // Stretch the bucket body only.
+    if (boosted) { ctx.scale(2, 1); }
     ctx.beginPath(); ctx.moveTo(-halfBucket, 0); ctx.lineTo(-45, 49);
     ctx.quadraticCurveTo(-44, 54, -38, 54); ctx.lineTo(38, 54);
     ctx.quadraticCurveTo(44, 54, 45, 49); ctx.lineTo(halfBucket, 0);
@@ -97,16 +188,17 @@ function createBeatDrawing() {
     shade.addColorStop(0, '#d3edae'); shade.addColorStop(1, '#82b59a');
     ctx.fillStyle = shade; ctx.fill(); ctx.strokeStyle = '#d5eec2'; ctx.stroke();
     ctx.fillStyle = '#e4f4cb'; ctx.fillRect(-64, -3, 128, 7);
+    ctx.restore(); // Draw the emblem at its normal dimensions.
     ctx.fillStyle = '#265344'; ctx.font = 'bold 24px "Open Sans", Arial'; ctx.textAlign = 'center';
     ctx.fillText('♥', 0, 34); ctx.restore();
   }
-  function paint(age, items, x, feedback) {
+  function paint(age, items, x, feedback, boosted) {
     ctx.clearRect(0, 0, 1080, 810);
     ctx.drawImage(background, 0, 0);
     ctx.save(); ctx.beginPath(); ctx.rect(40, 225, 1000, 527); ctx.clip();
     trace(age, 343, 0); trace(age, 488, 55); trace(age, 633, 110);
     items.forEach(heart);
-    bucket(x);
+    bucket(x, boosted);
     feedback.forEach(function (pop) {
       ctx.globalAlpha = Math.max(0, 1 - pop.age / 0.6);
       ctx.fillStyle = '#edf8cb'; ctx.font = 'bold 22px "Open Sans", Arial';
@@ -124,7 +216,8 @@ function mountHealthBeatsGame() {
   var settings = BeatSettings;
   var art = createBeatDrawing();
   var session = HealthBeatsSession;
-  var timer;
+  var timer, asked, boosted, remainingAtQuiz, lastWarning;
+  function bucketHalfWidth() { return art.halfBucket * (boosted ? 2 : 1); }
   var roundId, state = 'waiting', totals, items, feedback, basket, deadline, previous;
   var elapsed, nextDrop, nextBonus, streak, muted, leftHeld, rightHeld;
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -142,7 +235,7 @@ function mountHealthBeatsGame() {
 
   function random(min, max) { return min + Math.random() * (max - min); }
   function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
-  function moveBasket(x) { basket = clamp(x, art.field.left + art.halfBucket, art.field.right - art.halfBucket); }
+  function moveBasket(x) { basket = clamp(x, art.field.left + bucketHalfWidth(), art.field.right - bucketHalfWidth()); }
   function point(clientX) {
     var box = canvas.getBoundingClientRect();
     moveBasket((clientX - box.left) * canvas.width / box.width);
@@ -191,10 +284,11 @@ function mountHealthBeatsGame() {
       if (heart.y + 14 < art.rim) { return true; }
       var points = settings[heart.type].points;
       totals.availablePoints += points;
-      if (Math.abs(heart.x - basket) <= art.halfBucket + 5) {
+      if (Math.abs(heart.x - basket) <= (boosted ? 2 : 1) * (art.halfBucket + 5)) {
         totals.score += points;
         totals.collected++;
         totals[heart.type]++;
+        if (heart.type === 'gold') { BeatAudio.play('gold-pop'); }
         streak++;
         totals.bestCombo = Math.max(streak, totals.bestCombo);
         feedback.push({ x: basket, age: 0, points: points });
@@ -213,15 +307,77 @@ function mountHealthBeatsGame() {
     var secs = seconds % 60;
     byId('time').textContent = (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
   }
+  // Freeze at the actual milestone. Rebuild the deadline only after feedback ends.
+  function askQuestion() {
+    state = 'question'; asked = true;
+    leftHeld = rightHeld = false;
+    updateClock(remainingAtQuiz);
+    byId('beatQuiz').hidden = false;
+    byId('quizForm').hidden = false;
+    byId('quizFeedback').hidden = true;
+    byId('quizForm').reset(); byId('quizSubmit').disabled = true;
+    byId('beatQuiz').setAttribute('aria-labelledby', 'beatQuestion');
+    byId('beatQuestion').focus();
+    BeatAudio.play('open');
+  }
+  byId('quizForm').onchange = function () {
+    byId('quizSubmit').disabled = !this.querySelector('input:checked');
+  };
+  byId('quizForm').onsubmit = function (event) {
+    event.preventDefault();
+    var answer = this.querySelector('input:checked');
+    if (state !== 'question' || !answer) { return; }
+    var correct = answer.value === 'True';
+    state = 'feedback';
+    savedata(1, 1, 2); // Send the selected answer once, before showing feedback.
+    byId('quizForm').hidden = true;
+    byId('quizFeedback').hidden = false;
+    byId('quizFeedback').className = correct ? '' : 'incorrect';
+    byId('quizVerdict').textContent = correct ? 'CORRECT CHOICE' : 'INCORRECT CHOICE';
+    byId('quizReward').textContent = correct ? 'Your double-width bucket is ready.' : 'The round will resume.';
+    byId('beatQuiz').setAttribute('aria-labelledby', 'quizVerdict');
+    byId('quizFeedback').focus();
+    BeatAudio.play('close'); BeatAudio.play(correct ? 'success' : 'fail');
+    timer = setTimeout(function () {
+      if (state !== 'feedback') { return; }
+      byId('beatQuiz').hidden = true;
+      if (correct) {
+        boosted = true;
+        session.music.pause(); BeatAudio.play('boost', true);
+        moveBasket(basket);
+        byId('arena').setAttribute('data-boost', 'active');
+      }
+      previous = Date.now();
+      deadline = previous + remainingAtQuiz * 1000;
+      state = 'playing'; canvas.focus(); tick();
+    }, 2000);
+  };
+  function endBoost() {
+    boosted = false;
+    byId('arena').removeAttribute('data-boost');
+    BeatAudio.stop('boost');
+    var playing = session.music.play();
+    if (playing && playing.catch) { playing.catch(function () {}); }
+  }
+
   function tick() {
     if (state !== 'playing') { return; }
     var now = Date.now();
+    var remaining = (deadline - now) / 1000;
+    if (!asked && remainingAtQuiz > 0 && remaining <= remainingAtQuiz) {
+      askQuestion(); return;
+    }
+    if (boosted && remaining <= remainingAtQuiz - 10) { endBoost(); }
+    var secondsLeft = Math.ceil(remaining);
+    if (secondsLeft >= 1 && secondsLeft <= 5 && lastWarning !== secondsLeft) {
+      lastWarning = secondsLeft; BeatAudio.play('warning');
+    }
     if (now >= deadline) { finish(); return; }
     // Cap movement after a stalled frame. The clock still uses the actual deadline.
     advance(Math.min(0.08, (now - previous) / 1000));
     previous = now;
     updateClock(Math.ceil((deadline - now) / 1000));
-    art.paint(reducedMotion ? 0 : elapsed, items, basket, feedback);
+    art.paint(reducedMotion ? 0 : elapsed, items, basket, feedback, boosted);
     animate(tick);
   }
   function updateSound() {
@@ -229,10 +385,15 @@ function mountHealthBeatsGame() {
     byId('sound').setAttribute('aria-pressed', String(!muted));
   }
   byId('sound').onclick = function () {
-    muted = !muted; updateSound(); session.music.muted = muted;
+    muted = !muted; updateSound(); session.music.muted = muted; BeatAudio.mute(muted);
   };
   function start(data) {
     roundId = data.id;
+    asked = boosted = false; lastWarning = 0;
+    remainingAtQuiz = settings.roundSeconds - 10;
+    byId('beatQuiz').hidden = true;
+    canvas.removeAttribute('data-boost');
+    BeatAudio.mute(data.muted);
     state = 'playing';
     totals = { score: 0, collected: 0, red: 0, pink: 0, gold: 0, missed: 0, bestCombo: 0, availablePoints: 0 };
     items = []; feedback = []; basket = 540; elapsed = 0; streak = 0; nextDrop = 0;
@@ -251,7 +412,7 @@ function mountHealthBeatsGame() {
   }
   function finish() {
     if (state !== 'playing') { return; }
-    state = 'ended'; updateClock(0);
+    state = 'ended'; updateClock(0); BeatAudio.stopAll();
     byId('saveStatus').textContent = session.finish(totals) ? 'Round saved on this device.' :
       'Device storage is unavailable. Your score is shown for this session.';
     timer = setTimeout(showResults, settings.resultsDelayMs);
@@ -259,7 +420,7 @@ function mountHealthBeatsGame() {
     $(document).trigger('healthbeats:timeout', [totals]);
   }
   $(document).on('visibilitychange.healthBeats', function () {
-    if (state === 'playing' && Date.now() >= deadline) { finish(); }
+    if (state === 'playing' && Date.now() >= deadline && (asked || remainingAtQuiz <= 0)) { finish(); }
   });
   function showResults() {
     state = 'results';
@@ -272,6 +433,8 @@ function mountHealthBeatsGame() {
     var fraction = totals.availablePoints ? totals.score / totals.availablePoints : 0;
     var arc = byId('arc');
     arc.style.strokeDasharray = circumference + ' ' + circumference;
+    var hasCount = Object.keys(values).some(function (key) { return values[key] > 0; });
+    if (!reducedMotion && hasCount) { BeatAudio.play('counter'); }
     var started = Date.now();
     var thisRound = roundId;
     function countUp() {
@@ -288,6 +451,7 @@ function mountHealthBeatsGame() {
   }
   byId('again').onclick = function () {
     if (state !== 'results') { return; }
+    BeatAudio.stop('counter');
     state = 'restarting'; this.disabled = true; session.begin();
     start({ id: session.round.id, muted: session.music.muted });
   };
@@ -306,7 +470,7 @@ function mountHealthBeatsGame() {
   if (session.round.status === 'completed') { session.begin(); }
   start({ id: session.round.id, muted: session.music.muted });
   return function disposeGame() {
-    state = 'disposed';
+    state = 'disposed'; BeatAudio.stopAll();
     clearTimeout(timer);
     $(window).off('.healthBeats');
     $(document).off('.healthBeats');

@@ -1,4 +1,6 @@
 var arrSurveyQuestions = {
+   2: "Efnocar contains Efonidipine which is India's 1st & only Dual L &T Calcium Channel Blocker with an excellent profile ? State True or False",
+
    3: "When it comes to Heart Care, which brand comes to your mind first?"
 };
 /*Code by android developers start here*/
@@ -416,18 +418,21 @@ switch(pg_id){
       <section class="entry">
         <p class="label">PLAYER REGISTRATION</p>
         <h2>Before you play</h2>
-        <p class="sub">Complete all five fields to begin.</p>
+        <p class="sub">Complete all three fields to begin.</p>
         <form id="entryForm">
-          <label for="employeeCode">Employee code</label>
-          <input id="employeeCode" required maxlength="32" placeholder="e.g. EMP-1024" autocapitalize="characters">
-          <label for="employeeName">Employee name</label>
-          <input id="employeeName" required maxlength="80" placeholder="Enter your full name">
-          <label for="doctorName">Doctor name</label>
+          <label for="doctorName">Doctor Name</label>
           <input id="doctorName" required maxlength="80" placeholder="Enter doctor’s name">
-          <label for="specialty">Specialty</label>
-          <input id="specialty" required maxlength="80" placeholder="e.g. Cardiology">
-          <label for="location">Location / HQ</label>
-          <input id="location" required maxlength="100" placeholder="e.g. Panaji, Goa">
+          <label for="specialty">Speciality</label>
+          <select id="specialty" required>
+            <option value="" disabled selected>Select speciality</option>
+            <option>Cardiologist</option>
+            <option>Consulting Physician</option>
+            <option>Diabetologist</option>
+            <option>Endocrinologist</option>
+            <option>Others</option>
+          </select>
+          <label for="location">Location (Town Name)</label>
+          <input id="location" required maxlength="100" placeholder="e.g. Panaji">
           <p id="entryError" role="alert"></p>
           <button class="primary" id="start" disabled>Start challenge <span>→</span></button>
         </form>
@@ -435,8 +440,8 @@ switch(pg_id){
     </div>
     <footer><span>SIMULATED ECG · FOR ENGAGEMENT ONLY</span><strong><span id="duration"></span> seconds per round</strong></footer>
   </main>
-  <!-- Replace this MP3 to change the music. Start plays it directly from the user gesture. -->
-  <audio id="music" src="slide1/assets/challenge.mp3" preload="auto" loop></audio>
+  <!-- Replace the local ECG audio file to change the music. Start plays it directly from the user gesture. -->
+  <audio id="music" src="slide2/audio/ecg-monitor.wav" preload="auto" loop></audio>
 </div>`;
         break;
 	case 2:
@@ -457,6 +462,22 @@ switch(pg_id){
       </div>
       <div class="arena-tag">ECG &nbsp; / &nbsp; LEAD II</div>
       <p class="game-note">Slide anywhere on the monitor to move your bucket. <b>← &nbsp; →</b> Arrow keys also work.</p>
+    </section>
+    <section id="beatQuiz" role="dialog" aria-modal="true" aria-labelledby="beatQuestion" hidden>
+      <div class="quiz-card">
+        <p class="label">HEALTH BEATS · KNOWLEDGE CHECK</p>
+        <form id="quizForm">
+          <h2 id="beatQuestion" tabindex="-1">Efnocar contains Efonidipine which is India's 1st &amp; only Dual L &amp;T Calcium Channel Blocker with an excellent profile ? State True or False</h2>
+          <fieldset aria-labelledby="beatQuestion">
+            <label><input type="radio" name="beatAnswer" value="True" required> True</label>
+            <label><input type="radio" name="beatAnswer" value="False" required> False</label>
+          </fieldset>
+          <button class="primary" id="quizSubmit" disabled>Submit response</button>
+        </form>
+        <div id="quizFeedback" role="status" tabindex="-1" hidden>
+          <h2 id="quizVerdict"></h2><p id="quizReward"></p>
+        </div>
+      </div>
     </section>
     <section id="results" hidden aria-labelledby="resultTitle">
       <div class="result-head"><p class="label">CHALLENGE COMPLETE</p><h1 id="resultTitle" tabindex="-1">Round <span class="accent">summary.</span></h1></div>
@@ -536,7 +557,7 @@ function open_page(url,page_id){
 	 		open_page("",11)
 	 	});
 	 } */
-	  checkClickThrough();
+	  checkClickThrough(page_id);
 	}
 var count3=2,count4=0;
 
@@ -559,14 +580,14 @@ function open_page2(url,page_id,count){
 	$("#wrapper").attr("rel",page_id);
 	var content="";
 	renderRepforceSlide(page_id);
-	checkClickThrough();
+	checkClickThrough(page_id);
 }
 
 	function checkClickThrough(page_id){
 	var currentslide=localStorage.getItem("currentslide");
 	//alert(currentslide);
 	document.getElementById("click_through").innerHTML='';
-	
+
 	if(page_id == 3){
 		document.getElementById("click_through").innerHTML='<div class="blocker"></div><div class="slide02_inline_wraper" id="buttons">\
 		<div id="slide01_question01_choices01" class="control-group">\
@@ -714,39 +735,32 @@ function select6() { selectOption(6); }
 function select7() { selectOption(7); }
 function select8() { selectOption(8); }
 
-
 function savedata(answer,type,questionNumber) {
-	$('#radio01').css("display","none");
-	$('#radio02').css("display","none");
-	$('#radio03').css("display","none");
-	$('#radio04').css("display","none");
-	$('#radio05').css("display","none");
-	$('#radio06').css("display","none");
-	$('#radio07').css("display","none");
-	$('#radio08').css("display","none");
-	$(".submit_button").css("display","none");
-	
-	
-	if(questionNumber == 3){
-		var selectedAnswer1 = document.querySelector('input[name = "checkB01"]:checked').value;
-		var varanswer = selectedAnswer1;
-	}
-	
+    // Slide 2 submits its quiz answer and stays in the game. Slide 3 uses the survey controls.
+    var selector = questionNumber == 2 ? '#quizForm input[name="beatAnswer"]:checked' :
+        'input[name="checkB01"]:checked';
+    var selected = document.querySelector(selector);
+    if (!selected) { return; }
+    var varanswer = selected.value;
+    if (questionNumber == 3) {
+        $('#radio01, #radio02, #radio03, #radio04, #radio05, #radio06, #radio07, #radio08, .submit_button').hide();
+    }
 	var question = arrSurveyQuestions[questionNumber];
 	//localStorage.setItem("surveyQuestion_"+currentContentId+"_"+contentName+"_"+questionNumber,question);
 	//localStorage.setItem("surveyAnswer_"+currentContentId+"_"+contentName+"_"+questionNumber,varanswer);
 	//alert(question+varanswer);
 	
 	
-	var objectData={
-		"question": question,
-        "answer": varanswer,
-		"questionNumber": questionNumber
-    };
+	var objectData = {
+		"gotoNextPrevBrand": localStorage.getItem("gotoNextPrevBrand"),
+		"previousslide": localStorage.getItem("previousslide"),
+		"slideId": $("#wrapper").attr("rel"),
+		"data": JSON.stringify({ question: question, answer: varanswer })
+	};
 	var params = {
-		"query" : `${JSON.stringify(objectData)}`,
-		"type" : "brandNavigation",
-		"callback" : "surveyData"
+		"query": objectData,
+		"type": "additionalInfo",
+		"callback": "checkLastPgFn"
 	};
 
 	setTimeout(function () {
