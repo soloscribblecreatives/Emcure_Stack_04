@@ -501,7 +501,7 @@ switch(pg_id){
 </div>`;
         break;
 	case 3:
-	content='<link rel="stylesheet" type="text/css" href="slide3/slide3.css" media="screen"/><div class="s1"><img src="slide3/s1.png" width="1080" height="810"/></div><div class="p1"><img src="slide1/radio.png"></div><div class="p2"><img src="slide1/radio.png"></div><div class="p3"><img src="slide1/radio.png"></div><div class="p4"><img src="slide1/radio.png"></div><div class="p5"><img src="slide1/radio.png"></div><div class="p6"><img src="slide1/radio.png"></div><div class="p7"><img src="slide1/radio.png"></div><div class="p8"><img src="slide1/radio.png"></div>';
+	content='<link rel="stylesheet" type="text/css" href="slide3/slide3.css" media="screen"/><div class="s1"><img src="slide3/s1.png" width="1080" height="810"/></div><div class="p1"><img src="slide1/radio.png"></div><div class="p2"><img src="slide1/radio.png"></div><div class="p3"><img src="slide1/radio.png"></div><div class="p4"><img src="slide1/radio.png"></div><div class="p5"><img src="slide1/radio.png"></div><div class="p6"><img src="slide1/radio.png"></div><div class="p7"><img src="slide1/radio.png"></div><div class="p8"><img src="slide1/radio.png"></div><div class="s2"><img src="slide3/s2.png"></div><div class="s3"><img src="slide3/s3.png"></div>';
 	break;
 }
 
@@ -710,14 +710,19 @@ function endTime1(currentSlideNo){
 
 function hidesubmitonclick()
 {
-	$('.submit_button').css("display","none");
+	$('.submit_button').css({
+		"pointer-events": "none",
+		"opacity": "0.5"
+	});
+	$('.s2').css("display","block");
+	$('.s3').css("display","block");
 	goRight();
 }
 
 function goRight() {
 	setTimeout(function(){
 		go_nav('f');
-	}, 1000);
+	}, 3000);
 }
 
 function selectOption(num) {

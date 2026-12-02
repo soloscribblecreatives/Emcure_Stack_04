@@ -21,6 +21,32 @@
   z-index: 1;
 }
 
+.s2 {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  width: 1080px;
+  height: 810px;
+  animation: fadeIn 1s;
+  animation-delay: 0.5s;
+  animation-fill-mode: both;
+  display: none;
+  z-index: 5;
+}
+
+.s3 {
+  position: absolute;
+  left: 282px;
+  top: 298px;
+  width: 515px;
+  height: 215px;
+  animation: zoomIn 1s;
+  animation-delay: 0.5s;
+  animation-fill-mode: both;
+  display: none;
+  z-index: 5;
+}
+
 .p1 {
   position: absolute;
   left: 71px;
